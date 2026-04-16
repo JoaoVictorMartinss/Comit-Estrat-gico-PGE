@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comitê Estratégico — PGE</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-brasao">PGE</div>
+    <div>
+      <div class="topbar-title">Comitê Estratégico — PGE</div>
+      <div class="topbar-sub">Procuradoria Geral do Estado de São Paulo</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="topbar-date" id="data-hoje"></div>
+    <div class="user-chip">
+      <div class="user-avatar">JV</div>
+      <span class="user-name">João Victor</span>
+    </div>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <div class="nav-item active" onclick="showScreen('visao', this)">Visão geral</div>
+  <div class="nav-item" onclick="showScreen('atividades', this)">Atividades</div>
+  <div class="nav-item" onclick="showScreen('alertas', this)">
+    Alertas <span class="nav-badge" id="badge-alertas">6</span>
+  </div>
+  <div class="nav-item" onclick="showScreen('deliberacoes', this)">Deliberações</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TELA: VISÃO GERAL -->
+  <div class="screen active" id="screen-visao">
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">Projetos ativos</div>
+        <div class="metric-value" id="m-projetos">6</div>
+        <div class="metric-sub">ciclo 2024–2026</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Atividades monitoradas</div>
+        <div class="metric-value" id="m-atividades">6</div>
+        <div class="metric-sub">em acompanhamento</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Alertas críticos</div>
+        <div class="metric-value danger" id="m-alertas">6</div>
+        <div class="metric-sub">aguardam ação</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Deliberações pendentes</div>
+        <div class="metric-value warning" id="m-deliberacoes">7</div>
+        <div class="metric-sub">aguardam decisão</div>
+      </div>
+    </div>
+
+    <div class="section-title">Projetos estratégicos</div>
+    <div id="projetos-lista"></div>
+  </div>
+
+  <!-- TELA: ATIVIDADES -->
+  <div class="screen" id="screen-atividades">
+    <div class="toolbar">
+      <div class="toolbar-filters">
+        <select id="f-proj" onchange="renderAtividades()">
+          <option value="">Todos os projetos</option>
+          <option>Integradados</option>
+          <option>Apis – Escritório de Processos</option>
+          <option>Carreira +</option>
+          <option>Comunica PGE</option>
+          <option>Conexões Estratégicas</option>
+          <option>PGE Digital 2030</option>
+        </select>
+        <select id="f-status" onchange="renderAtividades()">
+          <option value="">Todos os status</option>
+          <option>Concluído</option>
+          <option>Em andamento</option>
+          <option>Não iniciado</option>
+        </select>
+        <select id="f-pend" onchange="renderAtividades()">
+          <option value="">Com ou sem pendência</option>
+          <option value="sim">Com pendência</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="abrirFormAtiv(null)">+ Nova atividade</button>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Atividade</th>
+            <th>Entrega</th>
+            <th>Período</th>
+            <th>Status</th>
+            <th>Atrasada</th>
+            <th>Pendência</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="ativ-tbody"></tbody>
+      </table>
+      <div class="empty-state" id="ativ-empty" style="display:none">Nenhuma atividade encontrada.</div>
+    </div>
+  </div>
+
+  <!-- TELA: ALERTAS -->
+  <div class="screen" id="screen-alertas">
+    <div class="toolbar">
+      <div class="toolbar-filters">
+        <select id="f-alerta-ativo" onchange="renderAlertas()">
+          <option value="sim">Somente ativos</option>
+          <option value="">Todos</option>
+          <option value="nao">Somente inativos</option>
+        </select>
+        <select id="f-alerta-tipo" onchange="renderAlertas()">
+          <option value="">Todos os tipos</option>
+          <option>Gargalo operacional</option>
+          <option>Escopo</option>
+          <option>Dependência de decisão</option>
+          <option>Risco de prazo</option>
+          <option>Risco estratégico</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="abrirFormAlerta(null)">+ Novo alerta</button>
+    </div>
+    <div id="alertas-lista"></div>
+  </div>
+
+  <!-- TELA: DELIBERAÇÕES -->
+  <div class="screen" id="screen-deliberacoes">
+    <div class="toolbar">
+      <div class="toolbar-filters">
+        <select id="f-delib-status" onchange="renderDelibs()">
+          <option value="">Todos os status</option>
+          <option>Pendente</option>
+          <option>Aprovada</option>
+          <option>Rejeitada</option>
+        </select>
+        <select id="f-delib-proj" onchange="renderDelibs()">
+          <option value="">Todos os projetos</option>
+          <option>Integradados</option>
+          <option>Apis</option>
+          <option>Carreira +</option>
+          <option>Comunica PGE</option>
+          <option>Conexões Estratégicas</option>
+          <option>PGE Digital 2030</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="document.getElementById('modal-delib').classList.add('open')">+ Nova deliberação</button>
+    </div>
+    <div id="delib-lista"></div>
+  </div>
+
+</div>
+
+<!-- MODAL: ATIVIDADE -->
+<div class="modal-overlay" id="modal-ativ">
+  <div class="modal">
+    <h3 id="form-ativ-titulo">Nova atividade</h3>
+
+    <div class="form-section">Identificação</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Projeto <span class="req">*</span></label>
+        <select id="fa-projeto" class="form-control">
+          <option value="">Selecione...</option>
+          <option>Integradados</option>
+          <option>Apis – Escritório de Processos</option>
+          <option>Carreira +</option>
+          <option>Comunica PGE</option>
+          <option>Conexões Estratégicas</option>
+          <option>PGE Digital 2030</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Status <span class="req">*</span></label>
+        <select id="fa-status" class="form-control">
+          <option>Não iniciado</option>
+          <option>Em andamento</option>
+          <option>Concluído</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Descrição da atividade <span class="req">*</span></label>
+      <input id="fa-titulo" type="text" class="form-control" placeholder="Ex: 1.1 Realizar diagnóstico do Núcleo de Cadastro">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Entrega vinculada <span class="req">*</span></label>
+      <input id="fa-entrega" type="text" class="form-control" placeholder="Ex: 1 – Base de dados do Núcleo de Cadastro">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Responsável</label>
+        <input id="fa-responsavel" type="text" class="form-control" placeholder="Nome ou nomes">
+      </div>
+      <div class="form-group"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Data início</label>
+        <input id="fa-inicio" type="text" class="form-control" placeholder="dd/mm/aaaa">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Data fim</label>
+        <input id="fa-fim" type="text" class="form-control" placeholder="dd/mm/aaaa">
+      </div>
+    </div>
+
+    <div class="form-section">Pendências e escalada</div>
+    <div class="toggle-row">
+      <span class="toggle-label">Está atrasada?</span>
+      <button class="toggle" id="tg-atrasada" data-val="0" onclick="clickToggle('tg-atrasada')"></button>
+    </div>
+    <div class="toggle-row" style="margin-top:10px">
+      <span class="toggle-label">Possui pendência?</span>
+      <button class="toggle" id="tg-pendencia" data-val="0" onclick="clickToggle('tg-pendencia')"></button>
+    </div>
+    <div class="toggle-row" style="margin-top:10px">
+      <span class="toggle-label">Escalar para o comitê?</span>
+      <button class="toggle" id="tg-escalar" data-val="0" onclick="clickToggle('tg-escalar')"></button>
+    </div>
+
+    <div id="pend-fields" style="display:none;margin-top:14px">
+      <div class="form-group">
+        <label class="form-label">Descrição da pendência</label>
+        <textarea id="fa-desc-pend" class="form-control" placeholder="Descreva a pendência..."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Impacto</label>
+          <select id="fa-impacto" class="form-control">
+            <option value="">—</option>
+            <option>Alto</option>
+            <option>Médio</option>
+            <option>Baixo</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tipo de gargalo</label>
+          <input id="fa-gargalo" type="text" class="form-control" placeholder="Ex: dependência externa">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ação necessária</label>
+        <input id="fa-acao" type="text" class="form-control" placeholder="O que precisa acontecer?">
+      </div>
+    </div>
+
+    <div class="form-section">Acompanhamento</div>
+    <div class="form-group">
+      <label class="form-label">Observações</label>
+      <textarea id="fa-obs" class="form-control" placeholder="Contexto adicional..."></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Entregas realizadas</label>
+      <textarea id="fa-entregas" class="form-control" placeholder="O que já foi entregue..."></textarea>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="fecharModal('modal-ativ')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarAtiv()">Salvar atividade</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ALERTA -->
+<div class="modal-overlay" id="modal-alerta">
+  <div class="modal">
+    <h3 id="form-alerta-titulo">Novo alerta</h3>
+
+    <div class="form-group">
+      <label class="form-label">Título do alerta <span class="req">*</span></label>
+      <input id="al-titulo" type="text" class="form-control" placeholder="Descreva o alerta de forma objetiva">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Projeto <span class="req">*</span></label>
+        <select id="al-projeto" class="form-control">
+          <option value="">Selecione...</option>
+          <option>Integradados</option>
+          <option>Apis – Escritório de Processos</option>
+          <option>Carreira +</option>
+          <option>Comunica PGE</option>
+          <option>Conexões Estratégicas</option>
+          <option>PGE Digital 2030</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nível <span class="req">*</span></label>
+        <select id="al-nivel" class="form-control">
+          <option>Critico</option>
+          <option>Alto</option>
+          <option>Medio</option>
+          <option>Baixo</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tipo <span class="req">*</span></label>
+      <select id="al-tipo" class="form-control">
+        <option value="">Selecione...</option>
+        <option>Gargalo operacional</option>
+        <option>Escopo</option>
+        <option>Dependência de decisão</option>
+        <option>Risco de prazo</option>
+        <option>Risco estratégico</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Descrição <span class="req">*</span></label>
+      <textarea id="al-desc" class="form-control" placeholder="Detalhe o alerta e seu impacto..."></textarea>
+    </div>
+    <div class="toggle-row">
+      <span class="toggle-label">Alerta ativo?</span>
+      <button class="toggle on" id="tg-ativo" data-val="1" onclick="clickToggle('tg-ativo')"></button>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="fecharModal('modal-alerta')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarAlerta()">Salvar alerta</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: DELIBERAÇÃO -->
+<div class="modal-overlay" id="modal-delib">
+  <div class="modal">
+    <h3>Nova deliberação</h3>
+
+    <div class="form-group">
+      <label class="form-label">Descrição da decisão <span class="req">*</span></label>
+      <textarea id="nd-desc" class="form-control" placeholder="Descreva a decisão a ser tomada..."></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Projeto <span class="req">*</span></label>
+        <select id="nd-projeto" class="form-control">
+          <option value="">Selecione...</option>
+          <option>Integradados</option>
+          <option>Apis</option>
+          <option>Carreira +</option>
+          <option>Comunica PGE</option>
+          <option>Conexões Estratégicas</option>
+          <option>PGE Digital 2030</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tipo <span class="req">*</span></label>
+        <select id="nd-tipo" class="form-control">
+          <option>Governança</option>
+          <option>Escopo</option>
+          <option>Prazo</option>
+          <option>Recurso</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Responsável pela execução</label>
+        <input id="nd-resp" type="text" class="form-control" placeholder="Nome ou área">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Prazo</label>
+        <input id="nd-prazo" type="text" class="form-control" placeholder="Ex: 30 dias">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Observações</label>
+      <input id="nd-obs" type="text" class="form-control" placeholder="Opcional">
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="fecharModal('modal-delib')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarDelib()">Registrar deliberação</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
